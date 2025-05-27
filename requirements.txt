@@ -1,0 +1,6 @@
+python-telegram-bot
+colorama
+groq
+PyPDF2
+torch
+pillow 
