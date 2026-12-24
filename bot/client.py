@@ -15,6 +15,8 @@ logging.basicConfig(
 
 def create_bot():
     try:
+        if not settings.TELEGRAM_KEY:
+            raise RuntimeError("TELEGRAM_KEY is not configured")
         print(Fore.YELLOW + "[INFO] Création du bot Telegram..." + Style.RESET_ALL)
         logging.info("Création du bot Telegram...")
         application = Application.builder().token(settings.TELEGRAM_KEY).build()

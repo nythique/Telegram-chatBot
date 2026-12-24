@@ -1,7 +1,23 @@
+import os
+
+
+def _env(name, default=""):
+    value = os.getenv(name)
+    return value.strip() if value is not None and value.strip() else default
+
+
+def _env_int(name, default):
+    value = os.getenv(name)
+    try:
+        return int(value) if value is not None else default
+    except ValueError:
+        return default
+
+
 # ========================== CONFIGURATION DU BOT TELEGRAM ==========================
-TELEGRAM_KEY = "" # Your Telegram Bot API key, you can get it from @BotFather on Telegram.
-NAME = ("Your Bot Name") # Your bot's name, it will be displayed in the bot's profile and in the bot's commands.
-VERSION = "Installer 1.0.0"  # The version of your bot, it will be displayed in the bot's profile and in the bot's commands.
+TELEGRAM_KEY = _env("TELEGRAM_KEY")
+NAME = _env("BOT_NAME", "WiseReply")
+VERSION = "1.1.0"
 
 # ========================== CHEMINS DES FICHIERS ==========================
 CLUSTER_DATA = "server/cluster/users.json" # Path to the cluster data file, where all user data will be stored.
@@ -10,8 +26,8 @@ UPLOAD_DATA = "server/upload" # Path to the temp upload directory for files sent
 LOG = "logs/bot.log"  # Path to the log file for the bot, where all logs will be stored.
 
 # ========================== IDENTIFIANTS ET NOMS ==========================
-SUPPORT = "@YourSupportChannel"  # Your support channel on Telegram, you can create one and get the link from @BotFather.
-ROOT = ("Your ID")  # Your Telegram ID to be registered as the bot owner. You can get it by sending a message to @userinfobot on Telegram.
+SUPPORT = _env("SUPPORT_CHANNEL")
+ROOT = _env_int("BOT_OWNER_ID", 0)
 
 # ========================== ABONNEMENTS =================================
 # Subscription plans for the bot, you can customize them as needed.
@@ -25,7 +41,7 @@ SUBSCRIPTION = {
         "max_interactions": 100,
         "features": {
             "max_tokens": 128,
-            "model": "llama3-70b-8192",
+            "model": "llama-3.3-70b-versatile",
             "temperature": 0.5,
             "top_p": 0.95,
             "frequency_penalty": 0,
@@ -38,7 +54,7 @@ SUBSCRIPTION = {
         "max_interactions": 1000,
         "features": {
             "max_tokens": 512,
-            "model": "llama3-70b-8192",
+            "model": "llama-3.3-70b-versatile",
             "temperature": 0.7,
             "top_p": 0.95,
             "frequency_penalty": 0,
@@ -48,7 +64,7 @@ SUBSCRIPTION = {
 }
 
 # ========================== PARAMÈTRES DE L'IA ==========================
-KEY = "Your Groq API Key"  # Your Groq API key, you can get it from https://groq.com/ (It's free to create an account and get an API key).
+KEY = _env("GROQ_API_KEY")
 STOP = ["\n", "User:", "BOT:", "Assistant:"]  
 LIMIT_MEMORY = 10  # Limit the memory of the AI model, this is useful to avoid memory leaks and improve performance.
 PROMPT = ("Vous êtes un assistant intelligent et utile. Répondez aux questions de l'utilisateur de manière concise et informative. Utilisez un langage clair et évitez les jargons techniques inutiles. Si vous ne savez pas la réponse, dites-le poliment et proposez de chercher plus d'informations. Soyez toujours respectueux et professionnel dans vos réponses."

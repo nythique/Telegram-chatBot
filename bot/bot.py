@@ -13,6 +13,10 @@ logging.basicConfig(
 
 def get_bot():
     try:
+        if not settings.TELEGRAM_KEY:
+            raise RuntimeError("TELEGRAM_KEY is not configured")
+        if not settings.KEY:
+            raise RuntimeError("GROQ_API_KEY is not configured")
         print(Fore.GREEN + "[INFO] Démarrage de l'application..." + Style.RESET_ALL)
         logging.info("Démarrage de l'application.")
         bot = create_bot()
