@@ -10,6 +10,7 @@ from telegram.constants import ParseMode
 from core.loader import load_users, save_users
 from tools.translate import t, TRANSLATIONS
 import logging, re
+import asyncio
 
 logging.basicConfig(
     filename=settings.LOG,
@@ -18,7 +19,7 @@ logging.basicConfig(
     datefmt='%Y-%m-%d %H:%M:%S'
 )
 
-engine = HybridNLPEngine() 
+engine = None
 LANGUAGES = {
     "Français": "fr",
     "English": "en"
@@ -26,6 +27,8 @@ LANGUAGES = {
 
 
 async def is_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    if not settings.SUPPORT:
+        return True
     user_id = update.effective_user.id
     try:
         print(Fore.YELLOW + f"[INFO] Vérification de l'utilisateur {user_id} dans le canal {settings.SUPPORT}..." + Style.RESET_ALL)
@@ -99,7 +102,7 @@ async def account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ]
     reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True, one_time_keyboard=True)
     await update.message.reply_text(
-        t("welcome", lang) + "\n\n" + t("choose_language", lang),
+        t("dashboard_title", lang),
         reply_markup=reply_markup
     )
 
@@ -228,7 +231,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         print(Fore.CYAN + f"[INFO] Message de {user_firstname} (id: {user_id}) : {user_message}" + Style.RESET_ALL)
         await update.message.chat.send_action("typing")
         logging.info(f"Message de {user_firstname} (id: {user_id}) : {user_message}")
-        response = engine.get_answer(user_message, user_id)
+        global engine
+        if engine is None:
+            engine = HybridNLPEngine()
+        response = await asyncio.to_thread(engine.get_answer, user_message, user_id)
         await update.message.reply_text(response)
     else:
         await update.message.reply_text("Merci de rejoindre le canal de support avant d'utiliser le bot.")
